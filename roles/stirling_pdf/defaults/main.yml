@@ -1,0 +1,6 @@
+---
+stirling_pdf_version: "0.29"
+stirling_pdf_data_dir: /opt/stirling-pdf
+stirling_pdf_domain: "pdf.example.com"
+stirling_pdf_security_enable_login: true
+docker_network_name: "khodex"

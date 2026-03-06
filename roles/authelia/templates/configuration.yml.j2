@@ -1,0 +1,44 @@
+---
+# Authelia configuration — managed by Ansible
+
+theme: dark
+
+jwt_secret: "{{ authelia_jwt_secret }}"
+
+default_2fa_method: totp
+
+server:
+  address: "tcp://0.0.0.0:9091/"
+
+log:
+  level: info
+
+totp:
+  issuer: "{{ authelia_domain }}"
+
+authentication_backend:
+  file:
+    path: /config/users_database.yml
+
+session:
+  secret: "{{ authelia_session_secret }}"
+  cookies:
+    - domain: "{{ authelia_domain }}"
+      authelia_url: "https://auth.{{ authelia_domain }}"
+
+storage:
+  encryption_key: "{{ authelia_storage_encryption_key }}"
+  local:
+    path: /data/db.sqlite3
+
+regulation:
+  max_retries: 5
+  find_time: 2m
+  ban_time: 5m
+
+access_control:
+  default_policy: {{ authelia_default_policy }}
+
+notifier:
+  filesystem:
+    filename: /data/notification.txt

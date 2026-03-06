@@ -1,0 +1,28 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:{{ jellyfin_version }}
+    container_name: jellyfin
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - {{ jellyfin_data_dir }}/config:/config
+      - {{ jellyfin_data_dir }}/cache:/cache
+{% for media_dir in jellyfin_media_dirs %}
+      - {{ media_dir }}:/media/{{ media_dir | basename }}:ro
+{% endfor %}
+{% if jellyfin_hardware_acceleration %}
+    devices:
+      - /dev/dri:/dev/dri
+{% endif %}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.jellyfin.rule=Host(`{{ jellyfin_domain }}`)"
+      - "traefik.http.routers.jellyfin.entrypoints=websecure"
+      - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
+    networks:
+      - {{ docker_network_name }}
+
+networks:
+  {{ docker_network_name }}:
+    external: true

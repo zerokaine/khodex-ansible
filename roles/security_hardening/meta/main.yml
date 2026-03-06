@@ -1,0 +1,9 @@
+---
+galaxy_info:
+  role_name: security_hardening
+  author: khodex
+  description: Server security hardening - SSH, UFW, fail2ban, kernel sysctl, auto-updates
+  license: MIT
+  min_ansible_version: "2.14"
+
+dependencies: []

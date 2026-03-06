@@ -1,0 +1,43 @@
+## Matrix Synapse homeserver configuration
+## Managed by Ansible — do not edit manually
+
+server_name: "{{ matrix_synapse_domain }}"
+pid_file: /data/homeserver.pid
+
+listeners:
+  - port: 8008
+    tls: false
+    type: http
+    x_forwarded: true
+    bind_addresses:
+      - "0.0.0.0"
+    resources:
+      - names:
+          - client
+          - federation
+        compress: false
+
+database:
+  name: psycopg2
+  args:
+    user: synapse
+    password: "{{ matrix_synapse_db_password }}"
+    database: synapse
+    host: postgres
+    port: 5432
+    cp_min: 5
+    cp_max: 10
+
+media_store_path: /data/media_store
+
+enable_registration: {{ matrix_synapse_registration_enabled | lower }}
+registration_shared_secret: "{{ matrix_synapse_registration_shared_secret }}"
+
+report_stats: false
+
+signing_key_path: /data/{{ matrix_synapse_domain }}.signing.key
+
+trusted_key_servers:
+  - server_name: "matrix.org"
+
+suppress_key_server_warning: true

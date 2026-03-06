@@ -1,0 +1,6 @@
+---
+- name: Restart matrix synapse
+  community.docker.docker_compose_v2:
+    project_src: "{{ matrix_synapse_data_dir }}"
+    state: restarted
+  become: true

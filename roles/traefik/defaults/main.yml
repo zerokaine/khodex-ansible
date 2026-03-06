@@ -1,0 +1,43 @@
+---
+# Traefik reverse proxy defaults
+
+traefik_version: "3.1"
+traefik_data_dir: /opt/traefik
+traefik_container_name: traefik
+
+traefik_domain: "example.com"
+traefik_acme_email: "admin@{{ traefik_domain }}"
+traefik_acme_storage: "{{ traefik_data_dir }}/acme.json"
+traefik_acme_provider: "letsencrypt"
+traefik_acme_ca_server: "https://acme-v02.api.letsencrypt.org/directory"
+
+# DNS challenge provider (e.g., cloudflare, route53, digitalocean)
+traefik_dns_challenge_enabled: false
+traefik_dns_provider: ""
+traefik_dns_provider_env: {}
+
+traefik_dashboard_enabled: true
+traefik_dashboard_host: "traefik.{{ traefik_domain }}"
+
+traefik_log_level: "INFO"
+traefik_access_log_enabled: true
+
+# Security headers middleware
+traefik_security_headers:
+  browserXssFilter: true
+  contentTypeNosniff: true
+  frameDeny: true
+  stsIncludeSubdomains: true
+  stsPreload: true
+  stsSeconds: 315360000
+  customFrameOptionsValue: "SAMEORIGIN"
+  referrerPolicy: "strict-origin-when-cross-origin"
+  permissionsPolicy: "camera=(), microphone=(), geolocation=()"
+
+traefik_trusted_ips:
+  - "127.0.0.1/32"
+  - "10.0.0.0/8"
+  - "172.16.0.0/12"
+  - "192.168.0.0/16"
+
+docker_network_name: "khodex"

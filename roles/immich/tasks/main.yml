@@ -1,0 +1,53 @@
+---
+- name: Create Immich upload directory
+  ansible.builtin.file:
+    path: "{{ immich_upload_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  become: true
+
+- name: Create Immich database directory
+  ansible.builtin.file:
+    path: "{{ immich_data_dir }}/db"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  become: true
+
+- name: Create Immich model-cache directory
+  ansible.builtin.file:
+    path: "{{ immich_data_dir }}/model-cache"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  become: true
+
+- name: Deploy Immich docker-compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ immich_data_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0640"
+  become: true
+  notify: Restart immich
+
+- name: Deploy Immich environment file
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ immich_data_dir }}/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  become: true
+  notify: Restart immich
+
+- name: Start Immich containers
+  community.docker.docker_compose_v2:
+    project_src: "{{ immich_data_dir }}"
+    state: present
+  become: true

@@ -1,0 +1,36 @@
+---
+- name: Install UFW
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+  become: true
+  when: security_ufw_enabled
+
+- name: Set UFW default incoming policy
+  community.general.ufw:
+    direction: incoming
+    policy: "{{ security_ufw_default_incoming }}"
+  become: true
+  when: security_ufw_enabled
+
+- name: Set UFW default outgoing policy
+  community.general.ufw:
+    direction: outgoing
+    policy: "{{ security_ufw_default_outgoing }}"
+  become: true
+  when: security_ufw_enabled
+
+- name: Allow configured ports through UFW
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port | string }}"
+    proto: "{{ item.proto }}"
+  become: true
+  loop: "{{ security_ufw_allowed_ports }}"
+  when: security_ufw_enabled
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled
+  become: true
+  when: security_ufw_enabled

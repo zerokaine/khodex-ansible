@@ -1,0 +1,27 @@
+---
+- name: Import SSH hardening tasks
+  ansible.builtin.import_tasks: ssh.yml
+
+- name: Import firewall tasks
+  ansible.builtin.import_tasks: firewall.yml
+
+- name: Import fail2ban tasks
+  ansible.builtin.import_tasks: fail2ban.yml
+
+- name: Import kernel hardening tasks
+  ansible.builtin.import_tasks: kernel.yml
+  when: security_sysctl_hardening
+
+- name: Import automatic updates tasks
+  ansible.builtin.import_tasks: updates.yml
+  when: security_unattended_upgrades_enabled
+
+- name: Secure shared memory
+  ansible.posix.mount:
+    name: /run/shm
+    src: none
+    fstype: tmpfs
+    opts: "defaults,noexec,nosuid,nodev"
+    state: mounted
+  become: true
+  when: security_secure_shared_memory

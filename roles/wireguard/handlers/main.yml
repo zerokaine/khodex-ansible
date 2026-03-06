@@ -1,0 +1,6 @@
+---
+- name: Restart wireguard
+  community.docker.docker_compose_v2:
+    project_src: "{{ wireguard_data_dir }}"
+    state: restarted
+  become: true

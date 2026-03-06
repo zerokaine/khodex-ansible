@@ -1,0 +1,42 @@
+# Khodex Production Inventory
+# Adjust IPs/hostnames to match your infrastructure
+#
+# For a single-server setup, put the same host in all groups.
+# For multi-server, distribute services across hosts.
+
+[all:vars]
+ansible_user=deploy
+ansible_python_interpreter=/usr/bin/python3
+
+# --- Single server example ---
+# Uncomment and set your server IP:
+# [proxy]
+# khodex-01 ansible_host=192.168.1.10
+
+# [communication]
+# khodex-01 ansible_host=192.168.1.10
+
+# [productivity]
+# khodex-01 ansible_host=192.168.1.10
+
+# [media]
+# khodex-01 ansible_host=192.168.1.10
+
+# [network]
+# khodex-01 ansible_host=192.168.1.10
+
+# --- Multi-server example ---
+[proxy]
+# proxy-01 ansible_host=10.0.0.10
+
+[communication]
+# app-01 ansible_host=10.0.0.20
+
+[productivity]
+# app-01 ansible_host=10.0.0.20
+
+[media]
+# media-01 ansible_host=10.0.0.30
+
+[network]
+# net-01 ansible_host=10.0.0.40

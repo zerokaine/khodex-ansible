@@ -1,0 +1,36 @@
+services:
+  traefik:
+    image: traefik:{{ traefik_version }}
+    container_name: {{ traefik_container_name }}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - {{ traefik_data_dir }}/traefik.yml:/etc/traefik/traefik.yml:ro
+      - {{ traefik_data_dir }}/dynamic.yml:/etc/traefik/dynamic.yml:ro
+      - {{ traefik_acme_storage }}:/acme.json
+      - /var/log/traefik:/var/log/traefik
+{% if traefik_dns_challenge_enabled %}
+    environment:
+{% for key, value in traefik_dns_provider_env.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+{% endif %}
+    networks:
+      - {{ docker_network_name }}
+{% if traefik_dashboard_enabled %}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik-dashboard.rule=Host(`{{ traefik_dashboard_host }}`)"
+      - "traefik.http.routers.traefik-dashboard.entrypoints=websecure"
+      - "traefik.http.routers.traefik-dashboard.service=api@internal"
+      - "traefik.http.routers.traefik-dashboard.middlewares=authelia@file"
+{% endif %}
+
+networks:
+  {{ docker_network_name }}:
+    external: true

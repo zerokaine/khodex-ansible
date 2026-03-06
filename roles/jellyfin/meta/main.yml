@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  role_name: jellyfin
+  author: khodex
+  description: Jellyfin media server deployed via Docker with Traefik integration
+  license: MIT
+  min_ansible_version: "2.14"
+
+dependencies:
+  - role: docker
+  - role: traefik

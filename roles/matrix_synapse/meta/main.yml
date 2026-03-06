@@ -1,0 +1,18 @@
+---
+galaxy_info:
+  author: khodex
+  description: Deploy Matrix Synapse homeserver with Element web client
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+
+dependencies:
+  - role: docker
+  - role: traefik

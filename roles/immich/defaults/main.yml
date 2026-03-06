@@ -1,0 +1,8 @@
+---
+immich_version: "v1.99"
+immich_data_dir: /opt/immich
+immich_domain: "photos.example.com"
+immich_upload_dir: "{{ immich_data_dir }}/upload"
+immich_db_password: "{{ vault_immich_db_password }}"
+immich_machine_learning_enabled: true
+docker_network_name: "khodex"

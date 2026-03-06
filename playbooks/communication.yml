@@ -1,0 +1,11 @@
+---
+# Deploy communication services
+# Usage: ansible-playbook -i inventories/production/hosts playbooks/communication.yml
+
+- name: Deploy communication services
+  hosts: communication
+  roles:
+    - role: matrix_synapse
+      tags: [matrix, communication]
+    - role: vaultwarden
+      tags: [vaultwarden, passwords]

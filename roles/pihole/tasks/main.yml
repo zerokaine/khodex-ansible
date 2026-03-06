@@ -1,0 +1,43 @@
+---
+- name: Create Pi-hole data directory
+  ansible.builtin.file:
+    path: "{{ pihole_data_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Create Pi-hole etc-pihole directory
+  ansible.builtin.file:
+    path: "{{ pihole_data_dir }}/etc-pihole"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Create Pi-hole etc-dnsmasq.d directory
+  ansible.builtin.file:
+    path: "{{ pihole_data_dir }}/etc-dnsmasq.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Deploy Pi-hole docker-compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ pihole_data_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: Restart pihole
+
+- name: Start Pi-hole containers
+  community.docker.docker_compose_v2:
+    project_src: "{{ pihole_data_dir }}"
+    state: present
+  become: true

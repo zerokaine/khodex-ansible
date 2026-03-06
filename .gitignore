@@ -1,0 +1,10 @@
+*.retry
+*.pyc
+__pycache__/
+.vault_pass
+*.vault
+!**/vault.yml
+.env
+*.log
+.molecule/
+.cache/

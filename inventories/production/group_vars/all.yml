@@ -1,0 +1,39 @@
+---
+# Global variables for all hosts in production
+# Override per-role defaults here
+
+# Base domain — all services derive subdomains from this
+base_domain: "example.com"
+
+# Docker
+docker_users:
+  - deploy
+docker_network_name: "khodex"
+
+# Traefik
+traefik_domain: "{{ base_domain }}"
+traefik_acme_email: "admin@{{ base_domain }}"
+traefik_dashboard_host: "traefik.{{ base_domain }}"
+
+# Authelia
+authelia_domain: "{{ base_domain }}"
+
+# Service domains
+matrix_synapse_domain: "{{ base_domain }}"
+nextcloud_domain: "cloud.{{ base_domain }}"
+vaultwarden_domain: "vault.{{ base_domain }}"
+gitea_domain: "git.{{ base_domain }}"
+wikijs_domain: "wiki.{{ base_domain }}"
+uptime_kuma_domain: "status.{{ base_domain }}"
+jellyfin_domain: "media.{{ base_domain }}"
+immich_domain: "photos.{{ base_domain }}"
+stirling_pdf_domain: "pdf.{{ base_domain }}"
+pihole_domain: "dns.{{ base_domain }}"
+wireguard_domain: "vpn.{{ base_domain }}"
+portainer_domain: "portainer.{{ base_domain }}"
+crowdsec_domain: "crowdsec.{{ base_domain }}"
+
+# Security
+security_ssh_allowed_users:
+  - deploy
+security_ssh_port: 22

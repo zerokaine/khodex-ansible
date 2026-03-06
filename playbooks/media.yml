@@ -1,0 +1,13 @@
+---
+# Deploy media and entertainment services
+# Usage: ansible-playbook -i inventories/production/hosts playbooks/media.yml
+
+- name: Deploy media services
+  hosts: media
+  roles:
+    - role: jellyfin
+      tags: [jellyfin, media]
+    - role: immich
+      tags: [immich, photos]
+    - role: stirling_pdf
+      tags: [stirling_pdf, tools]

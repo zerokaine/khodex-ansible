@@ -1,0 +1,10 @@
+---
+gitea_version: "1.22"
+gitea_data_dir: /opt/gitea
+gitea_domain: "git.example.com"
+gitea_db_password: "{{ vault_gitea_db_password }}"
+gitea_secret_key: "{{ vault_gitea_secret_key }}"
+gitea_disable_registration: true
+gitea_require_signin: true
+gitea_ssh_port: 2222
+docker_network_name: "khodex"

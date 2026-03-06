@@ -1,0 +1,61 @@
+---
+# Master playbook — deploys the full khodex stack
+# Usage: ansible-playbook -i inventories/production/hosts playbooks/site.yml
+
+- name: Bootstrap and harden servers
+  hosts: all
+  roles:
+    - role: security_hardening
+      tags: [security, hardening]
+    - role: docker
+      tags: [docker, infrastructure]
+
+- name: Deploy reverse proxy and auth
+  hosts: proxy
+  roles:
+    - role: traefik
+      tags: [traefik, proxy]
+    - role: authelia
+      tags: [authelia, auth]
+    - role: crowdsec
+      tags: [crowdsec, security]
+
+- name: Deploy communication services
+  hosts: communication
+  roles:
+    - role: matrix_synapse
+      tags: [matrix, communication]
+    - role: vaultwarden
+      tags: [vaultwarden, passwords]
+
+- name: Deploy productivity services
+  hosts: productivity
+  roles:
+    - role: nextcloud
+      tags: [nextcloud, cloud]
+    - role: gitea
+      tags: [gitea, git]
+    - role: wikijs
+      tags: [wikijs, wiki]
+    - role: uptime_kuma
+      tags: [uptime_kuma, monitoring]
+    - role: portainer
+      tags: [portainer, docker]
+
+- name: Deploy media services
+  hosts: media
+  roles:
+    - role: jellyfin
+      tags: [jellyfin, media]
+    - role: immich
+      tags: [immich, photos]
+    - role: stirling_pdf
+      tags: [stirling_pdf, tools]
+
+- name: Deploy network security services
+  hosts: network
+  roles:
+    - role: pihole
+      tags: [pihole, dns]
+    - role: wireguard
+      tags: [wireguard, vpn]

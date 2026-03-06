@@ -1,0 +1,10 @@
+---
+# Portainer defaults
+
+portainer_version: "2.21"
+portainer_data_dir: /opt/portainer
+portainer_container_name: portainer
+
+portainer_domain: "example.com"
+
+docker_network_name: "khodex"

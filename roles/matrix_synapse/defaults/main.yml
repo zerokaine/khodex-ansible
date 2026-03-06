@@ -1,0 +1,10 @@
+---
+matrix_synapse_version: "1.100"
+matrix_synapse_data_dir: /opt/matrix-synapse
+matrix_synapse_domain: "example.com"
+matrix_synapse_db_password: "{{ vault_matrix_synapse_db_password }}"
+matrix_synapse_registration_enabled: false
+matrix_synapse_registration_shared_secret: "{{ vault_matrix_synapse_registration_shared_secret }}"
+matrix_synapse_element_enabled: true
+matrix_synapse_element_version: "1.11"
+docker_network_name: "khodex"

@@ -1,0 +1,6 @@
+---
+- name: Restart wikijs
+  community.docker.docker_compose_v2:
+    project_src: "{{ wikijs_data_dir }}"
+    state: restarted
+  become: true

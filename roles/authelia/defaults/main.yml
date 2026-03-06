@@ -1,0 +1,18 @@
+---
+# Authelia SSO defaults
+
+authelia_version: "4.38"
+authelia_data_dir: /opt/authelia
+authelia_container_name: authelia
+
+authelia_domain: "example.com"
+
+# Secrets — override with Ansible Vault encrypted values
+authelia_jwt_secret: "{{ vault_authelia_jwt_secret }}"
+authelia_session_secret: "{{ vault_authelia_session_secret }}"
+authelia_storage_encryption_key: "{{ vault_authelia_storage_encryption_key }}"
+
+# Access control
+authelia_default_policy: two_factor
+
+docker_network_name: "khodex"

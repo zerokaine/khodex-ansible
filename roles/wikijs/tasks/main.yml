@@ -1,0 +1,34 @@
+---
+- name: Create Wiki.js data directory
+  ansible.builtin.file:
+    path: "{{ wikijs_data_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Create Wiki.js database directory
+  ansible.builtin.file:
+    path: "{{ wikijs_data_dir }}/db"
+    state: directory
+    owner: "999"
+    group: "999"
+    mode: "0755"
+  become: true
+
+- name: Deploy Wiki.js docker-compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ wikijs_data_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0640"
+  become: true
+  notify: Restart wikijs
+
+- name: Start Wiki.js containers
+  community.docker.docker_compose_v2:
+    project_src: "{{ wikijs_data_dir }}"
+    state: present
+  become: true

@@ -1,0 +1,23 @@
+---
+# Deploy core infrastructure only (security, Docker, Traefik, Authelia)
+# Usage: ansible-playbook -i inventories/production/hosts playbooks/infrastructure.yml
+
+- name: Bootstrap and harden servers
+  hosts: all
+  roles:
+    - role: security_hardening
+      tags: [security, hardening]
+    - role: docker
+      tags: [docker]
+
+- name: Deploy reverse proxy and authentication
+  hosts: proxy
+  roles:
+    - role: traefik
+      tags: [traefik, proxy]
+    - role: authelia
+      tags: [authelia, auth]
+    - role: crowdsec
+      tags: [crowdsec, security]
+    - role: portainer
+      tags: [portainer, docker]

@@ -1,0 +1,10 @@
+---
+pihole_version: "2024.07.0"
+pihole_data_dir: /opt/pihole
+pihole_domain: "dns.example.com"
+pihole_password: "{{ vault_pihole_password }}"
+pihole_dns_upstream:
+  - "1.1.1.1"
+  - "1.0.0.1"
+pihole_dnssec: true
+docker_network_name: "khodex"

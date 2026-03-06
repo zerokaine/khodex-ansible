@@ -1,0 +1,26 @@
+services:
+  stirling-pdf:
+    image: frooodle/s-pdf:{{ stirling_pdf_version }}
+    container_name: stirling-pdf
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DOCKER_ENABLE_SECURITY: "{{ stirling_pdf_security_enable_login | string | lower }}"
+      SECURITY_ENABLE_LOGIN: "{{ stirling_pdf_security_enable_login | string | lower }}"
+      SYSTEM_DEFAULTLOCALE: en_US
+    volumes:
+      - {{ stirling_pdf_data_dir }}/data:/usr/share/tessdata
+      - {{ stirling_pdf_data_dir }}/config:/configs
+      - {{ stirling_pdf_data_dir }}/logs:/logs
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.stirling-pdf.rule=Host(`{{ stirling_pdf_domain }}`)"
+      - "traefik.http.routers.stirling-pdf.entrypoints=websecure"
+      - "traefik.http.services.stirling-pdf.loadbalancer.server.port=8080"
+    networks:
+      - {{ docker_network_name }}
+
+networks:
+  {{ docker_network_name }}:
+    external: true

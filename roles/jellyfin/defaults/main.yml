@@ -1,0 +1,10 @@
+---
+jellyfin_version: "10.9"
+jellyfin_data_dir: /opt/jellyfin
+jellyfin_domain: "media.example.com"
+jellyfin_media_dirs:
+  - "/mnt/media/movies"
+  - "/mnt/media/tv"
+  - "/mnt/media/music"
+jellyfin_hardware_acceleration: false
+docker_network_name: "khodex"

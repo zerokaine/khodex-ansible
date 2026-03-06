@@ -1,0 +1,31 @@
+---
+services:
+  wireguard:
+    image: linuxserver/wireguard:{{ wireguard_version }}
+    container_name: wireguard
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "UTC"
+      SERVERURL: "{{ wireguard_server_url }}"
+      SERVERPORT: "{{ wireguard_server_port }}"
+      PEERS: "{{ wireguard_peers }}"
+      PEERDNS: "{{ wireguard_dns }}"
+      INTERNAL_SUBNET: "{{ wireguard_internal_subnet }}"
+      ALLOWEDIPS: "{{ wireguard_allowed_ips }}"
+    volumes:
+      - "{{ wireguard_data_dir }}/config:/config"
+    ports:
+      - "{{ wireguard_server_port }}:{{ wireguard_server_port }}/udp"
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      net.ipv4.conf.all.src_valid_mark: "1"
+    restart: unless-stopped
+    networks:
+      - {{ docker_network_name }}
+
+networks:
+  {{ docker_network_name }}:
+    external: true

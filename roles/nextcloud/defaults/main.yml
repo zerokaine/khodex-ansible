@@ -1,0 +1,10 @@
+---
+nextcloud_version: "29"
+nextcloud_data_dir: /opt/nextcloud
+nextcloud_domain: "cloud.example.com"
+nextcloud_admin_user: admin
+nextcloud_admin_password: "{{ vault_nextcloud_admin_password }}"
+nextcloud_db_password: "{{ vault_nextcloud_db_password }}"
+nextcloud_redis_password: "{{ vault_nextcloud_redis_password }}"
+nextcloud_max_upload_size: "10G"
+docker_network_name: "khodex"

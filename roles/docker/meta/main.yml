@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  role_name: docker
+  author: khodex
+  description: Install and configure Docker CE with secure defaults
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+    - name: Debian
+      versions:
+        - bookworm
+
+dependencies: []

@@ -1,0 +1,62 @@
+---
+services:
+  synapse:
+    image: matrixdotorg/synapse:v{{ matrix_synapse_version }}
+    container_name: matrix-synapse
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - "{{ matrix_synapse_data_dir }}/data:/data"
+      - "{{ matrix_synapse_data_dir }}/media:/data/media_store"
+      - "{{ matrix_synapse_data_dir }}/config/homeserver.yaml:/data/homeserver.yaml:ro"
+    depends_on:
+      postgres:
+        condition: service_started
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.synapse.rule=Host(`matrix.{{ matrix_synapse_domain }}`)"
+      - "traefik.http.routers.synapse.entrypoints=websecure"
+      - "traefik.http.routers.synapse.tls=true"
+      - "traefik.http.routers.synapse.tls.certresolver=letsencrypt"
+      - "traefik.http.services.synapse.loadbalancer.server.port=8008"
+    networks:
+      - {{ docker_network_name }}
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: matrix-synapse-postgres
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - "{{ matrix_synapse_data_dir }}/postgres:/var/lib/postgresql/data"
+    environment:
+      POSTGRES_DB: synapse
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD: "{{ matrix_synapse_db_password }}"
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    networks:
+      - {{ docker_network_name }}
+
+{% if matrix_synapse_element_enabled %}
+  element:
+    image: vectorim/element-web:v{{ matrix_synapse_element_version }}
+    container_name: matrix-element
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.element.rule=Host(`element.{{ matrix_synapse_domain }}`)"
+      - "traefik.http.routers.element.entrypoints=websecure"
+      - "traefik.http.routers.element.tls=true"
+      - "traefik.http.routers.element.tls.certresolver=letsencrypt"
+      - "traefik.http.services.element.loadbalancer.server.port=80"
+    networks:
+      - {{ docker_network_name }}
+{% endif %}
+
+networks:
+  {{ docker_network_name }}:
+    external: true

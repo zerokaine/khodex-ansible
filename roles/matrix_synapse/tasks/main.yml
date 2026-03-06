@@ -1,0 +1,49 @@
+---
+- name: Create Matrix Synapse data directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "991"
+    group: "991"
+    mode: "0755"
+  loop:
+    - "{{ matrix_synapse_data_dir }}"
+    - "{{ matrix_synapse_data_dir }}/data"
+    - "{{ matrix_synapse_data_dir }}/config"
+    - "{{ matrix_synapse_data_dir }}/media"
+  become: true
+
+- name: Create Matrix Synapse postgres data directory
+  ansible.builtin.file:
+    path: "{{ matrix_synapse_data_dir }}/postgres"
+    state: directory
+    owner: "999"
+    group: "999"
+    mode: "0700"
+  become: true
+
+- name: Deploy Matrix Synapse homeserver.yaml configuration
+  ansible.builtin.template:
+    src: homeserver.yaml.j2
+    dest: "{{ matrix_synapse_data_dir }}/config/homeserver.yaml"
+    owner: "991"
+    group: "991"
+    mode: "0640"
+  become: true
+  notify: Restart matrix synapse
+
+- name: Deploy Matrix Synapse docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ matrix_synapse_data_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0640"
+  become: true
+  notify: Restart matrix synapse
+
+- name: Start Matrix Synapse containers
+  community.docker.docker_compose_v2:
+    project_src: "{{ matrix_synapse_data_dir }}"
+    state: present
+  become: true

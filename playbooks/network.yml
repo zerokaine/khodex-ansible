@@ -1,0 +1,11 @@
+---
+# Deploy network security services (VPN + DNS)
+# Usage: ansible-playbook -i inventories/production/hosts playbooks/network.yml
+
+- name: Deploy network security services
+  hosts: network
+  roles:
+    - role: pihole
+      tags: [pihole, dns]
+    - role: wireguard
+      tags: [wireguard, vpn]

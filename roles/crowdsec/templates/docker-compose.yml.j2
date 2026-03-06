@@ -1,0 +1,37 @@
+---
+services:
+  crowdsec:
+    image: crowdsecurity/crowdsec:{{ crowdsec_version }}
+    container_name: crowdsec
+    environment:
+      COLLECTIONS: "{{ crowdsec_collections | join(' ') }}"
+      GID: "1000"
+    volumes:
+      - "{{ crowdsec_data_dir }}/config:/etc/crowdsec"
+      - "{{ crowdsec_data_dir }}/data:/var/lib/crowdsec/data"
+      - "/var/log:/var/log:ro"
+      - "/var/log/traefik:/var/log/traefik:ro"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - {{ docker_network_name }}
+
+{% if crowdsec_bouncer_traefik_enabled %}
+  crowdsec-bouncer-traefik:
+    image: fbonalair/traefik-crowdsec-bouncer:latest
+    container_name: crowdsec-bouncer-traefik
+    environment:
+      CROWDSEC_BOUNCER_API_KEY: "{{ crowdsec_bouncer_key }}"
+      CROWDSEC_AGENT_HOST: "crowdsec:8080"
+      GIN_MODE: "release"
+    depends_on:
+      - crowdsec
+    restart: unless-stopped
+    networks:
+      - {{ docker_network_name }}
+{% endif %}
+
+networks:
+  {{ docker_network_name }}:
+    external: true

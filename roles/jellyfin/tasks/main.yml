@@ -1,0 +1,34 @@
+---
+- name: Create Jellyfin config directory
+  ansible.builtin.file:
+    path: "{{ jellyfin_data_dir }}/config"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  become: true
+
+- name: Create Jellyfin cache directory
+  ansible.builtin.file:
+    path: "{{ jellyfin_data_dir }}/cache"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  become: true
+
+- name: Deploy Jellyfin docker-compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ jellyfin_data_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0640"
+  become: true
+  notify: Restart jellyfin
+
+- name: Start Jellyfin container
+  community.docker.docker_compose_v2:
+    project_src: "{{ jellyfin_data_dir }}"
+    state: present
+  become: true

@@ -1,0 +1,8 @@
+---
+vaultwarden_version: "1.31"
+vaultwarden_data_dir: /opt/vaultwarden
+vaultwarden_domain: "vault.example.com"
+vaultwarden_admin_token: "{{ vault_vaultwarden_admin_token }}"
+vaultwarden_signups_allowed: false
+vaultwarden_websocket_enabled: true
+docker_network_name: "khodex"

@@ -1,0 +1,15 @@
+---
+# Deploy productivity services
+# Usage: ansible-playbook -i inventories/production/hosts playbooks/productivity.yml
+
+- name: Deploy productivity services
+  hosts: productivity
+  roles:
+    - role: nextcloud
+      tags: [nextcloud, cloud]
+    - role: gitea
+      tags: [gitea, git]
+    - role: wikijs
+      tags: [wikijs, wiki]
+    - role: uptime_kuma
+      tags: [uptime_kuma, monitoring]

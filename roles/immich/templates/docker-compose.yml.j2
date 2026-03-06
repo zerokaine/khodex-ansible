@@ -1,0 +1,64 @@
+services:
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:{{ immich_version }}
+    container_name: immich-server
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - .env
+    volumes:
+      - {{ immich_upload_dir }}:/usr/src/app/upload
+    depends_on:
+      - immich-redis
+      - immich-db
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.immich.rule=Host(`{{ immich_domain }}`)"
+      - "traefik.http.routers.immich.entrypoints=websecure"
+      - "traefik.http.services.immich.loadbalancer.server.port=2283"
+    networks:
+      - {{ docker_network_name }}
+
+{% if immich_machine_learning_enabled %}
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:{{ immich_version }}
+    container_name: immich-machine-learning
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - .env
+    volumes:
+      - {{ immich_data_dir }}/model-cache:/cache
+    networks:
+      - {{ docker_network_name }}
+
+{% endif %}
+  immich-redis:
+    image: redis:7-alpine
+    container_name: immich-redis
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - {{ docker_network_name }}
+
+  immich-db:
+    image: tensorchord/pgvecto-rs:pg16-v0.2.1
+    container_name: immich-db
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_PASSWORD: "{{ immich_db_password }}"
+      POSTGRES_USER: immich
+      POSTGRES_DB: immich
+    volumes:
+      - {{ immich_data_dir }}/db:/var/lib/postgresql/data
+    networks:
+      - {{ docker_network_name }}
+
+networks:
+  {{ docker_network_name }}:
+    external: true

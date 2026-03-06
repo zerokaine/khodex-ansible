@@ -1,0 +1,42 @@
+---
+- name: Create WireGuard data directory
+  ansible.builtin.file:
+    path: "{{ wireguard_data_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Create WireGuard config directory
+  ansible.builtin.file:
+    path: "{{ wireguard_data_dir }}/config"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Deploy WireGuard docker-compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ wireguard_data_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: Restart wireguard
+
+- name: Start WireGuard containers
+  community.docker.docker_compose_v2:
+    project_src: "{{ wireguard_data_dir }}"
+    state: present
+  become: true
+
+- name: Allow WireGuard port through UFW
+  community.general.ufw:
+    rule: allow
+    port: "{{ wireguard_server_port | string }}"
+    proto: udp
+    comment: WireGuard VPN
+  become: true

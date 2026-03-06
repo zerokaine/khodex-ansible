@@ -1,0 +1,6 @@
+---
+- name: Restart stirling_pdf
+  community.docker.docker_compose_v2:
+    project_src: "{{ stirling_pdf_data_dir }}"
+    state: restarted
+  become: true

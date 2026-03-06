@@ -1,0 +1,6 @@
+---
+wikijs_version: "2.5"
+wikijs_data_dir: /opt/wikijs
+wikijs_domain: "wiki.example.com"
+wikijs_db_password: "{{ vault_wikijs_db_password }}"
+docker_network_name: "khodex"

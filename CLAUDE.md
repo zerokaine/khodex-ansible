@@ -2,127 +2,179 @@
 
 ## Project Overview
 
-This is an Ansible automation project (`khodex-ansible`). It is used for infrastructure provisioning, configuration management, and deployment automation.
+**khodex-ansible** is a curated collection of secure, Docker-based Ansible deployment roles for self-hosting. Inspired by projects like MDAD (Matrix Docker Ansible Deploy), it provides a single repository to deploy a full suite of productive, fun, and security-focused tools on your own infrastructure.
+
+All services run behind Traefik with automatic TLS, are protected by Authelia SSO, and are monitored by CrowdSec — secure by default.
+
+## Services Included
+
+### Core Infrastructure
+| Role | Service | Description |
+|------|---------|-------------|
+| `docker` | Docker CE | Container runtime with secure daemon defaults |
+| `traefik` | Traefik v3 | Reverse proxy with auto-TLS and security headers |
+| `authelia` | Authelia | Single sign-on with TOTP two-factor auth |
+| `security_hardening` | OS Hardening | SSH, UFW, fail2ban, kernel sysctl, auto-updates |
+| `crowdsec` | CrowdSec | Collaborative intrusion detection + Traefik bouncer |
+| `portainer` | Portainer CE | Docker management web UI |
+
+### Communication & Collaboration
+| Role | Service | Description |
+|------|---------|-------------|
+| `matrix_synapse` | Matrix Synapse + Element | Decentralized encrypted messaging |
+| `nextcloud` | Nextcloud | File sync, calendar, contacts, office |
+| `vaultwarden` | Vaultwarden | Bitwarden-compatible password manager |
+
+### Productivity
+| Role | Service | Description |
+|------|---------|-------------|
+| `gitea` | Gitea | Lightweight self-hosted Git service |
+| `wikijs` | Wiki.js | Modern wiki with markdown and rich editor |
+| `uptime_kuma` | Uptime Kuma | Service uptime monitoring dashboard |
+
+### Media & Tools
+| Role | Service | Description |
+|------|---------|-------------|
+| `jellyfin` | Jellyfin | Media streaming (movies, TV, music) |
+| `immich` | Immich | Google Photos replacement with ML |
+| `stirling_pdf` | Stirling PDF | All-in-one PDF toolkit |
+
+### Network Security
+| Role | Service | Description |
+|------|---------|-------------|
+| `wireguard` | WireGuard | Fast, modern VPN |
+| `pihole` | Pi-hole | Network-wide ad and tracker blocking |
 
 ## Repository Structure
 
-This project follows the standard Ansible directory layout:
-
 ```
 khodex-ansible/
-├── inventories/          # Inventory files (hosts, group vars, host vars)
+├── ansible.cfg                  # Ansible configuration
+├── requirements.yml             # Collection dependencies
+├── .ansible-lint                # Linter config
+├── .yamllint                    # YAML linter config
+├── inventories/
 │   ├── production/
+│   │   ├── hosts                # Production inventory
+│   │   └── group_vars/all.yml   # Global vars (domains, users)
 │   └── staging/
-├── roles/                # Reusable Ansible roles
-│   └── <role_name>/
-│       ├── tasks/
-│       ├── handlers/
-│       ├── templates/
-│       ├── files/
-│       ├── vars/
-│       ├── defaults/
-│       └── meta/
-├── playbooks/            # Top-level playbooks
-├── group_vars/           # Variables applied to host groups
-├── host_vars/            # Variables applied to individual hosts
-├── library/              # Custom modules (if any)
-├── filter_plugins/       # Custom filter plugins (if any)
-├── ansible.cfg           # Ansible configuration
-├── requirements.yml      # Role/collection dependencies
-└── CLAUDE.md             # This file
+│       └── hosts                # Staging inventory
+├── playbooks/
+│   ├── site.yml                 # Full stack deployment
+│   ├── infrastructure.yml       # Core infra only
+│   ├── communication.yml        # Matrix, Vaultwarden
+│   ├── productivity.yml         # Nextcloud, Gitea, Wiki.js, Uptime Kuma
+│   ├── media.yml                # Jellyfin, Immich, Stirling PDF
+│   └── network.yml              # Pi-hole, WireGuard
+└── roles/
+    ├── docker/                  # Docker CE install & config
+    ├── traefik/                 # Reverse proxy + TLS
+    ├── authelia/                # SSO + 2FA
+    ├── security_hardening/      # OS-level hardening
+    ├── crowdsec/                # Intrusion detection
+    ├── portainer/               # Docker management UI
+    ├── matrix_synapse/          # Matrix + Element
+    ├── nextcloud/               # Cloud storage
+    ├── vaultwarden/             # Password manager
+    ├── gitea/                   # Git hosting
+    ├── wikijs/                  # Wiki
+    ├── uptime_kuma/             # Monitoring
+    ├── jellyfin/                # Media server
+    ├── immich/                  # Photo management
+    ├── stirling_pdf/            # PDF tools
+    ├── wireguard/               # VPN
+    └── pihole/                  # DNS ad-blocking
+```
+
+## Quick Start
+
+```bash
+# 1. Install dependencies
+ansible-galaxy collection install -r requirements.yml
+
+# 2. Edit inventory
+vim inventories/production/hosts              # Set your server IPs
+vim inventories/production/group_vars/all.yml  # Set your base domain
+
+# 3. Create vault for secrets
+ansible-vault create inventories/production/group_vars/vault.yml
+
+# 4. Dry run first
+ansible-playbook -i inventories/production/hosts playbooks/site.yml --check --diff
+
+# 5. Deploy
+ansible-playbook -i inventories/production/hosts playbooks/site.yml
 ```
 
 ## Development Conventions
 
 ### Ansible Style
-
-- Use YAML syntax for all playbooks, roles, and variable files (`.yml` extension)
-- Use `name:` on every task — descriptions should be clear and imperative (e.g., "Install nginx packages")
-- Prefer fully qualified collection names (FQCNs) for modules (e.g., `ansible.builtin.apt` instead of `apt`)
-- Use `become: true` only where privilege escalation is needed, not globally
-- Keep secrets in Ansible Vault — never commit plaintext credentials
+- Use YAML syntax for all files (`.yml` extension)
+- Use `name:` on every task — clear, imperative descriptions
+- Use fully qualified collection names (FQCNs): `ansible.builtin.apt` not `apt`
+- Use `become: true` only where privilege escalation is needed
+- Secrets go in Ansible Vault — never commit plaintext credentials
+- All vault variable references use the `vault_` prefix pattern
 
 ### Variable Naming
+- `snake_case` for all variable names
+- Prefix role variables with the role name (e.g., `gitea_domain`, `jellyfin_version`)
+- `defaults/main.yml` for user-overridable variables; `vars/main.yml` for internal constants
 
-- Use `snake_case` for all variable names
-- Prefix role variables with the role name (e.g., `nginx_port`, `nginx_worker_processes`)
-- Use `defaults/main.yml` for variables meant to be overridden; `vars/main.yml` for internal constants
+### Docker Conventions
+- All services share the `khodex` Docker network
+- All containers use `security_opt: no-new-privileges:true`
+- All containers use `restart: unless-stopped`
+- Traefik labels control routing — services are not exposed directly
+- Database passwords and secrets reference `vault_*` variables
 
-### File Organization
-
-- One logical concern per playbook
-- Roles should be self-contained and reusable
-- Use `import_tasks` for static includes, `include_tasks` for dynamic/conditional includes
-- Place Jinja2 templates in `templates/` with `.j2` extension
+### Role Structure
+- Each role is self-contained with `tasks/`, `handlers/`, `templates/`, `defaults/`, `meta/`
+- `meta/main.yml` declares dependencies (typically `docker` and `traefik`)
+- Docker Compose templates live in `templates/docker-compose.yml.j2`
+- Handlers manage restarts via `community.docker.docker_compose_v2`
 
 ### Idempotency
-
-- All tasks must be idempotent — running a playbook multiple times should produce the same result
-- Avoid `shell` and `command` modules when a dedicated module exists
-- When `shell`/`command` is necessary, always use `creates`, `removes`, or `changed_when` to ensure idempotency
+- All tasks must be idempotent
+- Avoid `shell`/`command` when a dedicated module exists
+- When `shell`/`command` is necessary, use `creates`, `removes`, or `changed_when`
 
 ## Commands
 
-### Running Playbooks
-
 ```bash
+# Deploy everything
+ansible-playbook -i inventories/production/hosts playbooks/site.yml
+
+# Deploy only specific services using tags
+ansible-playbook -i inventories/production/hosts playbooks/site.yml --tags "gitea,nextcloud"
+
+# Deploy to specific hosts
+ansible-playbook -i inventories/production/hosts playbooks/site.yml --limit proxy
+
 # Syntax check
-ansible-playbook playbooks/<playbook>.yml --syntax-check
+ansible-playbook playbooks/site.yml --syntax-check
 
-# Dry run (check mode)
-ansible-playbook playbooks/<playbook>.yml --check --diff
-
-# Run a playbook
-ansible-playbook -i inventories/<env>/hosts playbooks/<playbook>.yml
-
-# Run with verbose output
-ansible-playbook -i inventories/<env>/hosts playbooks/<playbook>.yml -vvv
-
-# Limit to specific hosts
-ansible-playbook -i inventories/<env>/hosts playbooks/<playbook>.yml --limit <host_or_group>
-```
-
-### Linting
-
-```bash
-# Lint all playbooks and roles
+# Lint
 ansible-lint
-
-# Lint a specific file
-ansible-lint playbooks/<playbook>.yml
-
-# YAML lint
 yamllint .
-```
 
-### Vault
+# Vault operations
+ansible-vault create inventories/production/group_vars/vault.yml
+ansible-vault edit inventories/production/group_vars/vault.yml
 
-```bash
-# Encrypt a file
-ansible-vault encrypt <file>
-
-# Edit an encrypted file
-ansible-vault edit <file>
-
-# Decrypt a file (avoid — prefer edit)
-ansible-vault decrypt <file>
-```
-
-### Dependencies
-
-```bash
-# Install role/collection dependencies
-ansible-galaxy install -r requirements.yml
+# Install dependencies
 ansible-galaxy collection install -r requirements.yml
 ```
 
 ## Key Guidelines for AI Assistants
 
-1. **Never commit secrets** — passwords, API keys, tokens, or private keys must use Ansible Vault or be referenced from external secret stores
-2. **Always use `--check --diff` first** — validate changes in dry-run mode before applying
-3. **Test with `--syntax-check` and `ansible-lint`** before committing
-4. **Respect inventory boundaries** — never run production playbooks without explicit user confirmation
+1. **Never commit secrets** — passwords, API keys, tokens must use Ansible Vault (`vault_*` prefix)
+2. **Always dry-run first** — use `--check --diff` before applying changes
+3. **Lint before committing** — run `ansible-lint` and `yamllint`
+4. **Respect inventory boundaries** — never run production playbooks without user confirmation
 5. **Preserve idempotency** — every task must be safe to run repeatedly
-6. **Use handlers for service restarts** — never restart services directly in tasks; notify handlers instead
-7. **Tag tasks appropriately** — use tags to allow selective execution of playbook sections
-8. **Document role dependencies** in `meta/main.yml`
+6. **Use handlers for restarts** — never restart services directly in tasks
+7. **Tag tasks** — use tags for selective execution
+8. **Declare dependencies** — document role deps in `meta/main.yml`
+9. **Follow the Docker pattern** — new services get a role with docker-compose template, traefik labels, khodex network, and vault-referenced secrets
+10. **Keep services isolated** — each role manages its own containers, volumes, and config
